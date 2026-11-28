@@ -89,6 +89,21 @@ public sealed class ViNavigationProcessorTests
     }
 
     [Fact]
+    public void LowercaseWordMotionsFollowVimJapaneseScriptClasses()
+    {
+        var (editor, navigation) = Create("文章です。次のテスト");
+
+        foreach (var expected in new[] { 2, 4, 5, 6, 7 })
+        {
+            navigation.Handle("w");
+            Assert.Equal(expected, editor.CaretPosition);
+        }
+
+        navigation.Handle("b");
+        Assert.Equal(6, editor.CaretPosition);
+    }
+
+    [Fact]
     public void HorizontalMovementTreatsSurrogatePairAsOneCharacter()
     {
         var (editor, navigation) = Create("A😀B");
