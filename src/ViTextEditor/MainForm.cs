@@ -772,6 +772,19 @@ public sealed class MainForm : Form
             }
             _vi.Handle("Esc");
 
+            LoadTextIntoEditor("文章です。次のテスト");
+            _loading = true;
+            _editor.GotoPosition(0);
+            _vi.Handle("c");
+            _vi.Handle("w");
+            trace?.Invoke($"after-japanese-class-cw text={EscapeForDiagnostic(_editor.Text)}");
+            if (_editor.Text != "です。次のテスト")
+            {
+                diagnostic = $"Vim Japanese script cw boundary mismatch: text={EscapeForDiagnostic(_editor.Text)}.";
+                return 6;
+            }
+            _vi.Handle("Esc");
+
             LoadTextIntoEditor("日本語");
             _loading = true;
             trace?.Invoke($"after-load-r length={_editor.TextLength}");

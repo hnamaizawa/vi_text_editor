@@ -1101,27 +1101,9 @@ public sealed class ViKeyProcessor
         return previous < position ? previous : Math.Max(0, position - 1);
     }
 
-    private bool IsWhitespaceAt(int position) => ClassifySmallWordAt(position) == SmallWordClass.Whitespace;
+    private bool IsWhitespaceAt(int position) => ClassifySmallWordAt(position) == VimWordClassifier.Whitespace;
 
-    private SmallWordClass ClassifySmallWordAt(int position)
-    {
-        var character = _editor.CharacterAt(position);
-        if (string.IsNullOrEmpty(character)) return SmallWordClass.Punctuation;
-        if (!System.Text.Rune.TryGetRuneAt(character, 0, out var rune)) return SmallWordClass.Punctuation;
-        if (System.Text.Rune.IsWhiteSpace(rune)) return SmallWordClass.Whitespace;
-        if (rune.Value == '_' || rune.Value <= 0x7F && System.Text.Rune.IsLetterOrDigit(rune))
-            return SmallWordClass.AsciiKeyword;
-        if (System.Text.Rune.IsLetterOrDigit(rune)) return SmallWordClass.NonAsciiKeyword;
-        return SmallWordClass.Punctuation;
-    }
-
-    private enum SmallWordClass
-    {
-        Whitespace,
-        AsciiKeyword,
-        NonAsciiKeyword,
-        Punctuation
-    }
+    private int ClassifySmallWordAt(int position) => VimWordClassifier.Classify(_editor.CharacterAt(position));
 
     private sealed record RepeatState(string[] Tokens, ViRepeatEdit[] InsertEdits);
     private sealed record PendingInsertRepeat(string[] Tokens, bool BaseChanged);

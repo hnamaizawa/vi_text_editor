@@ -90,6 +90,24 @@ public sealed class ViKeyProcessorTests
     }
 
     [Theory]
+    [InlineData(0, "です。次のテスト")]
+    [InlineData(2, "文章。次のテスト")]
+    [InlineData(4, "文章です次のテスト")]
+    [InlineData(5, "文章です。のテスト")]
+    [InlineData(6, "文章です。次テスト")]
+    [InlineData(7, "文章です。次の")]
+    public void CwUsesVimUnicodeClassesForJapaneseScripts(int caret, string expected)
+    {
+        var (editor, vi) = Create("文章です。次のテスト", caret);
+
+        vi.Handle("c");
+        vi.Handle("w");
+
+        Assert.Equal(expected, editor.Text);
+        Assert.Equal(EditorMode.Insert, vi.Mode);
+    }
+
+    [Theory]
     [InlineData(0, "テストbbb1.test")]
     [InlineData(2, "aabbb1.test")]
     [InlineData(5, "aaテスト.test")]
