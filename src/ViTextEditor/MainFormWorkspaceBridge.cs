@@ -51,6 +51,7 @@ internal static class MainFormWorkspaceBridge
         InstallToolsMenu(form, workspace, menu);
         InstallSettingsMenu(workspace, menu);
         InstallHelpVersion(menu);
+        InstallToolShortcutFallback(form, workspace);
         InstallViMotionPreview(form);
         InstallCoordinateUpdater(form, workspace);
     }
@@ -296,6 +297,42 @@ internal static class MainFormWorkspaceBridge
 
             e.Handled = true;
             editor.ScrollCaret();
+        };
+    }
+
+    // Scintilla can consume Ctrl+Shift+C before the workspace's ProcessCmdKey
+    // sees it (depending on the active control and keyboard layout). Handle the
+    // tool shortcuts directly on the embedded editor as a fallback, while still
+    // keeping the workspace-level route for viewers and other child controls.
+    private static void InstallToolShortcutFallback(MainForm form, EditorWorkspaceForm workspace)
+    {
+        var editor = GetEditor(form);
+        if (editor is null) return;
+
+        editor.KeyDown += (_, e) =>
+        {
+            if (!e.Control || !e.Shift || e.Alt) return;
+
+            switch (e.KeyCode)
+            {
+                case Keys.J:
+                    FormatJson(form);
+                    break;
+                case Keys.M:
+                    workspace.OpenMarkdownPreview(form);
+                    break;
+                case Keys.C:
+                    workspace.OpenCsvViewer(form);
+                    break;
+                case Keys.X:
+                    workspace.OpenXmlViewer(form);
+                    break;
+                default:
+                    return;
+            }
+
+            e.Handled = true;
+            e.SuppressKeyPress = true;
         };
     }
 
